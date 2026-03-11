@@ -39,6 +39,41 @@ uv run train.py
 
 If the above commands all work ok, your setup is working and you can go into autonomous research mode.
 
+## RTX 3080 "sanity check" setup (cheap first run)
+
+If your goal is just to verify everything works on a consumer GPU (like RTX 3080 10GB) before longer experiments, start with a much smaller run.
+
+### Recommended tiny model presets
+
+Use one of these in `train.py` (`GPTConfig` + batch knobs) as a starting point:
+
+1. **Nano sanity (~40M params)**
+   - `n_layer=6`, `n_head=6`, `n_kv_head=6`, `n_embd=384`
+   - `window_pattern="L"`
+   - `TOTAL_BATCH_SIZE=2**14`
+2. **Micro sanity (~15M params)**
+   - `n_layer=4`, `n_head=4`, `n_kv_head=4`, `n_embd=256`
+   - `window_pattern="L"`
+   - `TOTAL_BATCH_SIZE=2**13`
+
+### Recommended datasets for affordable testing
+
+For a quick correctness check, prioritize lower-entropy datasets and/or smaller subsets:
+
+- **TinyStories** (best first choice): https://huggingface.co/datasets/karpathy/tinystories-gpt4-clean
+- **FineWeb-Edu sample/subset** (if you want web-like text but smaller scale)
+- **Your own tiny local text corpus** (a few hundred MB is enough for smoke tests)
+
+### Suggested preparation-side reductions
+
+In `prepare.py`, reduce expensive defaults:
+
+- `MAX_SEQ_LEN`: 2048 -> 512 (or even 256)
+- `EVAL_TOKENS`: reduce by 4-8x for faster validation
+- (optional) `vocab_size`: 32768 -> 8192 or 4096 for tiny runs
+
+These settings are not meant to maximize final quality; they are to quickly confirm that training, eval, logging, and the autonomous loop all function correctly on desktop hardware.
+
 ## Running the agent
 
 Simply spin up your Claude/Codex or whatever you want in this repo (and disable all permissions), then you can prompt something like:
